@@ -205,11 +205,16 @@
     // fornece lista de reprodução; ela é responsabilidade do usuário.
     root.appendChild(el('p', 'small muted', t('connect.disclaimer')));
 
+    // Teclas coloridas (iguais às do Android TV — TvShell.kt):
+    // vermelho = voltar, verde = reproduzir, amarelo = buscar,
+    // azul = histórico.
     root.appendChild(el('div', 'key-hints', ''));
     var hints = root.querySelector('.key-hints');
     hints.innerHTML = '<span><b>↑ ↓ ← →</b> navegar</span><span><b>OK</b> selecionar</span>' +
+      '<span><span class="key-dot red"></span> ' + t('common.back') + '</span>' +
+      '<span><span class="key-dot green"></span> ' + t('player.play') + '</span>' +
       '<span><span class="key-dot yellow"></span> ' + t('common.search') + '</span>' +
-      '<span><span class="key-dot green"></span> EPG</span>';
+      '<span><span class="key-dot blue"></span> ' + t('history.title') + '</span>';
   }
 
   function saveProfileEntry(profile, session) {

@@ -6,6 +6,17 @@
  *
  * Teclas Tizen: 37/38/39/40 setas, 13 Enter, 10009 Voltar,
  * 403 vermelho, 404 verde, 405 amarelo, 406 azul, 48–57 dígitos.
+ *
+ * Teclas coloridas (iguais às do Android TV — TvShell.kt):
+ *   vermelho (403) = voltar (o mesmo que a tecla Voltar/10009)
+ *   verde (404)    = reproduzir o canal em foco (ou o primeiro ao vivo)
+ *   amarelo (405)  = buscar
+ *   azul (406)     = histórico
+ * O mapeamento vive em App.render (js/app.js): cada tela pode
+ * sobrescrevê-lo via Screens.colorActions[tela] + setColorActions.
+ * Telas do guia tratam amarelo/azul no próprio Nav e deixam
+ * vermelho/verde caírem até aqui. Dentro do player, vermelho/verde
+ * pausam e retomam (comportamento local do PlayerScreen).
  */
 (function () {
   'use strict';

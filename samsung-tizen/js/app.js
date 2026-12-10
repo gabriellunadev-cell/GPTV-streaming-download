@@ -6,6 +6,16 @@
  *   background → sem sessão: connect | com sessão: home.
  * A verificação periódica de licença (15 min) só roda no modo Xtream;
  * o modo código (CODE_ACCESS, sem expiração) não precisa dela.
+ *
+ * Teclas coloridas (iguais às do Android TV — TvShell.kt):
+ *   vermelho (403) = voltar (o mesmo que a tecla Voltar/10009)
+ *   verde (404)    = reproduzir o canal em foco (ou o primeiro ao vivo)
+ *   amarelo (405)  = buscar
+ *   azul (406)     = histórico
+ * Telas do guia tratam amarelo/azul no próprio Nav e deixam
+ * vermelho/verde caírem até o Focus, que usa o padrão abaixo.
+ * Dentro do player, vermelho/verde pausam e retomam (comportamento
+ * local do PlayerScreen, em screens-guide.js).
  */
 (function () {
   'use strict';
@@ -40,15 +50,16 @@
         section.querySelector('[data-focusable], button, input');
       Focus.set(section, preferred);
     }
-    // Teclas coloridas por tela (definidas por cada Screens.* via Focus.setColorActions).
+    // Teclas coloridas por tela (definidas por cada Screens.* via
+    // Focus.setColorActions) ou o padrão do app (ver cabeçalho).
     if (window.Screens && Screens.colorActions && Screens.colorActions[screenId]) {
       Focus.setColorActions(Screens.colorActions[screenId]);
     } else {
       Focus.setColorActions({
+        red: function () { App.goBack(); },
+        green: function () { App.playFocusedChannel(); },
         yellow: function () { App.show('search'); },
-        blue: function () { App.show('history'); },
-        green: function () { App.show('epg'); },
-        red: function () { App.show('home'); }
+        blue: function () { App.show('history'); }
       });
     }
     // Barra de navegação persistente nas telas principais.
@@ -102,6 +113,55 @@
     box.appendChild(actions);
     backdrop.classList.add('active');
     Focus.set(box);
+  }
+
+  /** Reproduz o canal do cartão em foco; sem foco em canal, o primeiro
+   *  canal ao vivo do catálogo. Sem sessão, não faz nada. No player,
+   *  a tecla verde pausa/retoma (ver PlayerScreen). */
+  function playFocusedChannel() {
+    if (current === 'player') {
+      if (window.Player && typeof Player.togglePlayPause === 'function') {
+        Player.togglePlayPause();
+      }
+      return;
+    }
+    var profile = Store.getProfile();
+    var session = Store.getSession();
+    if (!profile || !session) return;
+    if (!window.Channels || !window.Screens || !Screens.player) return;
+
+    function play(ch) {
+      if (ch && typeof Screens.player.playLive === 'function') {
+        Screens.player.playLive(ch);
+      }
+    }
+
+    // Canal do cartão em foco (grade de canais, Início, Minha Lista...).
+    var focused = (window.Focus && Focus.current) ||
+      document.querySelector('.focused');
+    var card = focused && focused.closest
+      ? focused.closest('[data-action="open-channel"], [data-action="open"]')
+      : null;
+    var id = card ? parseInt(card.getAttribute('data-id'), 10) : NaN;
+    var kind = card ? card.getAttribute('data-kind') : null;
+    if (card && !isNaN(id) && (kind === 'live' || card.getAttribute('data-action') === 'open-channel')) {
+      var ch = Channels.channelById(id);
+      if (ch) { play(ch); return; }
+    }
+
+    // Sem foco em canal: primeiro canal ao vivo do catálogo.
+    function firstLive() {
+      var cat = Channels.catalog;
+      if (cat && cat.liveStreams && cat.liveStreams.length) return cat.liveStreams[0];
+      return null;
+    }
+    var first = firstLive();
+    if (first) { play(first); return; }
+    if (typeof Channels.loadCatalog === 'function') {
+      Channels.loadCatalog(profile).then(function () {
+        play(firstLive());
+      }).catch(function () { /* sem catálogo: verde não faz nada */ });
+    }
   }
 
   window.App = {
@@ -164,6 +224,9 @@
     },
 
     modal: modal,
+
+    /** Tecla verde: reproduz o canal em foco (ver playFocusedChannel). */
+    playFocusedChannel: playFocusedChannel,
 
     /** Erro global de rede: tela de erro com retry. */
     networkError: function (message, retryFn) {
