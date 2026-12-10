@@ -328,6 +328,32 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
 .qr-box { width: 280px; height: 280px; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #111; font-weight: 700; }
 .pix-code { font-family: monospace; font-size: 15px; word-break: break-all; background: var(--canvas-elevated); border: 1px solid var(--outline); border-radius: 10px; padding: 16px; color: var(--text-secondary); }
 
+/* ---------- Barra de navegação persistente ---------- */
+/* Top bar do Android TV (TvShell): marca, seções, busca e ajustes.
+   A barra vive dentro da section da tela principal (js/navbar.js). */
+.main-nav {
+  display: flex; align-items: center; gap: 28px;
+  padding-bottom: 20px; flex: none;
+}
+.main-nav-brand { font-size: 28px; font-weight: 800; letter-spacing: 2px; line-height: 1; white-space: nowrap; }
+.main-nav-brand span { color: var(--accent); }
+.main-nav-items { display: flex; gap: 10px; flex: 1; min-width: 0; }
+.main-nav-actions { display: flex; gap: 10px; flex: none; }
+.main-nav-item {
+  padding: 12px 24px; border-radius: 999px;
+  font-size: 20px; font-weight: 700; color: var(--text-secondary);
+  border: 2px solid transparent; background: transparent; white-space: nowrap;
+  transition: transform .12s, box-shadow .12s, border-color .12s, background .12s, color .12s;
+}
+.main-nav-item.active {
+  color: var(--accent); background: var(--accent-dim);
+  border-color: rgba(18, 228, 240, .35);
+}
+.screen.has-nav { padding-top: 24px; }
+/* O conteúdo abaixo da barra ocupa o resto da tela e rola, para a
+   barra não empurrar o fim da lista para fora da tela. */
+.screen.has-nav > div:not(.main-nav) { flex: 1; min-height: 0; overflow-y: auto; }
+
 /* ---------- Responsividade 1280x720 ---------- */
 @media (max-width: 1366px) {
   body { font-size: 17px; }
@@ -341,4 +367,8 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
   .modal { width: 600px; padding: 28px 32px; }
   #screen-splash .logo-big { font-size: 68px; }
   .rail .movie-card { flex-basis: 200px; }
+  .main-nav { gap: 16px; padding-bottom: 14px; }
+  .main-nav-brand { font-size: 22px; }
+  .main-nav-item { padding: 10px 16px; font-size: 17px; }
+  .screen.has-nav { padding-top: 18px; }
 }

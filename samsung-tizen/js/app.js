@@ -14,6 +14,10 @@
     'movies', 'series', 'detail', 'player', 'epg', 'settings', 'payment',
     'mylist', 'search', 'history'];
 
+  // Telas do guia (screens-guide.js): usam o Nav espacial próprio.
+  var GUIDE_SCREENS = ['home', 'channels', 'movies', 'series', 'detail',
+    'epg', 'player', 'mylist', 'search', 'history'];
+
   var stack = [];          // pilha de { id, params }
   var current = null;
   var licenseTimer = null;
@@ -47,9 +51,25 @@
         red: function () { App.show('home'); }
       });
     }
+    // Barra de navegação persistente nas telas principais.
+    if (window.NavBar) NavBar.sync(screenId);
   }
 
   function showScreen(screenId) {
+    // Ao sair de uma tela do guia para uma tela que não usa o Nav
+    // espacial, desliga o handler dele: sem isso ele continuaria
+    // engolindo as setas (em captura) nas telas de fora do guia — e
+    // no player, que tem o próprio handler de teclas.
+    if (current && current !== screenId && window.Screens) {
+      if (current === 'player' && Screens.deactivatePlayer) {
+        try { Screens.deactivatePlayer(); } catch (e) {}
+      }
+      if (GUIDE_SCREENS.indexOf(current) >= 0 &&
+          (screenId === 'player' || GUIDE_SCREENS.indexOf(screenId) < 0) &&
+          Screens.deactivateNav) {
+        try { Screens.deactivateNav(); } catch (e) {}
+      }
+    }
     SCREENS.forEach(function (id) {
       var s = el(id);
       if (s) s.classList.toggle('active', id === screenId);
