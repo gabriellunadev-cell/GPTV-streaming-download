@@ -12,8 +12,10 @@ a partir do modelo Android (`com.rork.gptv`), adaptada para TV
   stream (15 dias grátis, sem código).
 - Conexão Xtream Codes por servidor, usuário e senha, com as
   credenciais salvas no aparelho.
-- Tela inicial (splash) e fluxo de conexão com mensagens de erro
-  amigáveis (servidor inalcançável, credenciais inválidas, sem rede).
+- Tela inicial (splash) com barra de progresso do carregamento
+  real (iniciar, configurações, dados salvos, licença, pronto) e
+  fluxo de conexão com mensagens de erro amigáveis (servidor
+  inalcançável, credenciais inválidas, sem rede).
 
 ### Trial e pagamento
 
@@ -43,19 +45,41 @@ a partir do modelo Android (`com.rork.gptv`), adaptada para TV
 
 ### Idiomas
 
-- Três idiomas com as mesmas 179 chaves em todos os arquivos:
+- Três idiomas com as mesmas 398 chaves em todos os arquivos:
   pt-BR (padrão), inglês e espanhol.
 - Troca de idioma imediata em Configurações, sem reiniciar o app.
 
+### Navegação e teclas coloridas
+
+- Barra de navegação persistente nas telas principais (Início,
+  Canais, Filmes, Séries, Minha Lista), com Buscar e Configurações,
+  espelhando a top bar do Android TV — sem o item extra da barra do
+  Android. Item da tela atual marcado e foco visível no controle
+  remoto (setas + OK).
+- Teclas coloridas iguais às do Android TV: vermelho = voltar,
+  verde = reproduzir o canal em foco (ou o primeiro ao vivo),
+  amarelo = buscar, azul = histórico. No player, vermelho/verde
+  pausam e retomam.
+
 ### Configurações
 
-- Idioma, qualidade de vídeo, perfil de buffer, proporção da tela,
-  idioma de áudio e de legenda.
-- Controle parental com alteração de PIN.
-- Link de parceria `parceiro.gptv.online` com abertura no navegador
-  da TV quando disponível.
-- Suporte via Telegram/WhatsApp (quando as URLs oficiais forem
-  configuradas), Sobre o app (versão 0.1.0) e Sair/Desconectar.
+- Seções na mesma ordem do Android: Cache, EPG, Catálogo,
+  Reprodução, Premium, Conta e Legal — sem a seção que o Samsung
+  não oferece.
+- Cache: tamanho dos dados locais, contagem do catálogo e da
+  programação em cache, limpeza do catálogo e da programação salva.
+- EPG: intervalo de atualização, fuso horário e atualização manual.
+- Catálogo: intervalo e sincronização manual com o painel Xtream.
+- Reprodução: qualidade de vídeo, perfil de buffer, proporção da
+  tela, idioma de áudio e de legenda, legendas.
+- Premium: status da licença e acesso à assinatura (só no modo
+  Xtream; o modo código não tem assinatura).
+- Conta: idioma, conexão, controle parental com PIN de 4 dígitos
+  (com hash), gerenciar conexões e Sair/Desconectar com confirmação.
+- Legal: abertura da tela de informações legais, link de parceria
+  `parceiro.gptv.online` com abertura no navegador da TV quando
+  disponível, suporte via Telegram/WhatsApp e Sobre o app
+  (versão 0.1.0).
 
 ### Documentação
 
