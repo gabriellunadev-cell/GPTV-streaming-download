@@ -986,7 +986,7 @@
               '<button class="pbtn focusable" data-paction="retry">' + esc(t('player.retry', 'Tentar novamente')) + '</button>' +
             '</div>' +
             '<div class="player-status" id="player-status"></div>' +
-            '<div class="player-hints">' + esc(t('player.searchHint', 'Amarelo: busca')) + ' · ' + esc(t('player.historyHint', 'Azul: histórico')) + '</div>' +
+            '<div class="player-hints">' + esc(t('player.backHint', 'Vermelho: voltar')) + ' · ' + esc(t('player.playPauseHint', 'Verde: reproduzir/pausar')) + ' · ' + esc(t('player.searchHint', 'Amarelo: busca')) + ' · ' + esc(t('player.historyHint', 'Azul: histórico')) + '</div>' +
           '</div>' +
           '<div class="player-channel-list" id="player-channel-list" hidden></div>' +
           '<div class="player-next-ep" id="player-next-ep" hidden></div>' +
@@ -1032,7 +1032,18 @@
           if (!this._isLive()) { global.Player.seekBy(10); this._showControls(3000); }
           e.preventDefault(); e.stopPropagation();
           break;
-        case 403: case 404: // Vermelho/Verde: play-pause
+        case 403: // Vermelho = voltar (sai do player). Decisão:
+          // o mapeamento global das teclas coloridas (Android TvShell
+          // e js/app.js) vale em TODAS as telas: vermelho é voltar.
+          // Antes, vermelho e verde pausavam/retomavam dentro do
+          // player, o que conflitava com esse mapa — o usuário
+          // apertava vermelho esperando sair e só pausava o vídeo.
+          this.deactivate();
+          if (global.App && typeof global.App.goBack === 'function') global.App.goBack();
+          e.preventDefault(); e.stopPropagation();
+          break;
+        case 404: // Verde = reproduzir/pausar (Android: verde é a
+          // tecla de ação; no player ela alterna play/pause).
           global.Player.togglePlayPause();
           this._showControls(3000);
           e.preventDefault(); e.stopPropagation();

@@ -14,15 +14,21 @@
  *   azul (406)     = histórico
  * Telas do guia tratam amarelo/azul no próprio Nav e deixam
  * vermelho/verde caírem até o Focus, que usa o padrão abaixo.
- * Dentro do player, vermelho/verde pausam e retomam (comportamento
- * local do PlayerScreen, em screens-guide.js).
+ * Dentro do player, vermelho sai do player (voltar) e verde alterna
+ * reproduzir/pausar (PlayerScreen, em screens-guide.js) — o mesmo
+ * mapa vale em todas as telas, sem exceção local.
  */
 (function () {
   'use strict';
 
   var SCREENS = ['splash', 'connect', 'code', 'xtream', 'home', 'channels',
     'movies', 'series', 'detail', 'player', 'epg', 'settings', 'payment',
-    'mylist', 'search', 'history', 'legal'];
+    'mylist', 'search', 'history', 'legal', 'policy', 'continue',
+    'channeldetail'];
+  // 'legal'/'policy' são registradas por js/screens-legal.js e
+  // 'continue'/'channeldetail' por js/screens-continue.js; as quatro
+  // precisam estar aqui para App.show() aceitar a rota e a <section>
+  // correspondente (index.html) entrar na troca de telas.
 
   // Telas do guia (screens-guide.js): usam o Nav espacial próprio.
   var GUIDE_SCREENS = ['home', 'channels', 'movies', 'series', 'detail',
