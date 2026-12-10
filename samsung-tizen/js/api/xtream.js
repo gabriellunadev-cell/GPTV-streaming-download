@@ -245,6 +245,36 @@
     };
   }
 
+  // Decodificacao segura de base64 (o Xtream devolve titulo/descricao do
+  // EPG em base64). So decodifica quando a string parece base64, decodifica
+  // para UTF-8 valido e recodifica igual ao original — texto comum nunca e
+  // alterado.
+  function decodeB64(s) {
+    if (!s || typeof s !== 'string') return s;
+    var t = s.replace(/\s+/g, '');
+    if (t.length < 8 || t.length % 4 !== 0) return s;
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(t)) return s;
+    try {
+      var bin = atob(t);
+      var utf8;
+      try {
+        utf8 = decodeURIComponent(escape(bin));
+      } catch (e) {
+        if (typeof TextDecoder !== 'undefined') {
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          utf8 = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        } else return s;
+      }
+      var re;
+      try { re = btoa(unescape(encodeURIComponent(utf8))); } catch (e) { return s; }
+      if (re !== t) return s;
+      return utf8;
+    } catch (e) {
+      return s;
+    }
+  }
+
   function normEpgEntry(raw) {
     raw = raw || {};
     var start = asStr(raw.start, '');
@@ -258,8 +288,8 @@
     }
     return {
       id: asStr(raw.id, ''),
-      title: asStr(raw.title, ''),
-      description: asStr(raw.description, ''),
+      title: decodeB64(asStr(raw.title, '')),
+      description: decodeB64(asStr(raw.description, '')),
       start: start,
       end: end,
       startTs: toTs(start),
