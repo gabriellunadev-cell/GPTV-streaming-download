@@ -16,6 +16,7 @@
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/network.internet"/>
   <feature name="http://tizen.org/feature/network.wifi"/>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
   <icon src="icon.png"/>
   <name>GPTV Streaming</name>
   <description>SEU STREAMING, SUA REGRA! Canais ao vivo, filmes e séries.</description>
