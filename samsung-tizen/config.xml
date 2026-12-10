@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GPTV Streaming — Samsung Tizen (v0.1.0)
+  Manifesto da aplicação web Tizen (perfil TV).
+  Ícone: icon.png — NÃO gerado aqui. Usar a logo oficial do app Android
+  (com.rork.gptv) exportada como PNG 512x512 e colocada ao lado deste arquivo.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="com.gptv.streaming.samsung"
+        version="0.1.0"
+        viewmodes="fullscreen">
+  <tizen:application id="com.gptv.streaming.samsung"
+                     package="com.gptv.streaming.samsung"
+                     required_version="5.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/network.internet"/>
+  <feature name="http://tizen.org/feature/network.wifi"/>
+  <icon src="icon.png"/>
+  <name>GPTV Streaming</name>
+  <description>SEU STREAMING, SUA REGRA! Canais ao vivo, filmes e séries.</description>
+  <author href="https://parceiro.gptv.online" email="suporte@gptv.online">GPTV</author>
+  <license>Proprietary</license>
+
+  <!-- Perfil TV, orientação paisagem -->
+  <tizen:profile name="tv"/>
+  <tizen:setting screen-orientation="landscape"
+                context-menu="disable"
+                background-support="disable"
+                encryption="disable"
+                install-location="auto"
+                hwkey-event="enable"/>
+
+  <!-- Privilégios -->
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/network.get"/>
+  <tizen:privilege name="http://tizen.org/privilege/download"/>
+  <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>
+  <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.display"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+
+  <!-- Acessos de rede: backend GPTV CONTROL, painéis Xtream e Paggone -->
+  <access origin="https://api.gptv.online" subdomains="true"/>
+  <access origin="https://parceiro.gptv.online" subdomains="true"/>
+  <access origin="https://t.me" subdomains="true"/>
+  <access origin="https://wa.me" subdomains="true"/>
+  <!-- Painéis Xtream têm hosts variados (resolvidos via /auth/code); acesso amplo a http/https -->
+  <access origin="http://*" subdomains="true"/>
+  <access origin="https://*" subdomains="true"/>
+
+  <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true"/>
+</widget>

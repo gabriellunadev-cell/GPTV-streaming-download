@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPTV Streaming</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Splash: conteúdo estático inicial; Screens.splash anima/gerencia -->
+  <section class="screen active" id="screen-splash">
+    <div class="screen-body center">
+      <div>
+        <div class="logo-big">GPTV<span> STREAMING</span></div>
+        <p class="slogan" data-i18n="app.slogan">SEU STREAMING, SUA REGRA!</p>
+        <p class="loading-line" id="splash-status" data-i18n="app.preparing">Preparando seu conteúdo…</p>
+        <div style="margin-top:32px"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-connect"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-code"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-xtream"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-home"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-channels"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-movies"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-series"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-detail"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-player"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-epg"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-settings"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-payment"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-mylist"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-search"><div class="screen-body"></div></section>
+  <section class="screen" id="screen-history"><div class="screen-body"></div></section>
+
+  <!-- Superfície do player: AVPlay desenha aqui quando disponível; o
+       <video> é o fallback HTML5 quando não há AVPlay no aparelho. -->
+  <div id="player-surface"><video id="html5-player" playsinline preload="auto"></video></div>
+
+  <!-- Diálogo genérico (erro, confirmação, boas-vindas) -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" id="modal-box" role="dialog" aria-modal="true"></div>
+  </div>
+
+</div>
+
+<!-- Ordem de carregamento: base → API → licença → módulos → telas → app -->
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/focus.js"></script>
+<script src="js/api/control.js"></script>
+<script src="js/api/xtream.js"></script>
+<script src="js/license.js"></script>
+<script src="js/channels.js"></script>
+<script src="js/player.js"></script>
+<script src="js/payment.js"></script>
+<script src="js/screens-core.js"></script>
+<script src="js/parental.js"></script>
+  <script src="js/screens-guide.js"></script>
+<script src="js/screens-payment.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
