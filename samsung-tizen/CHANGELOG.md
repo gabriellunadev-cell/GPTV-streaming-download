@@ -1,0 +1,76 @@
+# Changelog — GPTV Streaming (Samsung Tizen)
+
+## 0.1.0 — 2026-12-10
+
+Primeira versão do GPTV Streaming para Samsung Tizen — v0.1 construída
+a partir do modelo Android (`com.rork.gptv`), adaptada para TV
+(controle remoto, tela grande, WebView Tizen).
+
+### Conexão
+
+- Dois modos de conexão: entrar com código da conta GPTV e modo
+  stream (15 dias grátis, sem código).
+- Conexão Xtream Codes por servidor, usuário e senha, com as
+  credenciais salvas no aparelho.
+- Tela inicial (splash) e fluxo de conexão com mensagens de erro
+  amigáveis (servidor inalcançável, credenciais inválidas, sem rede).
+
+### Trial e pagamento
+
+- Trial de 15 dias no modo stream, com contagem de dias restantes;
+  ao expirar, o app direciona para a tela de pagamento.
+- Assinatura **mensal via Paggone/Pix**: geração do Pix no backend,
+  QR Code e código copia-e-cola no app, polling de confirmação a
+  cada 5 segundos e liberação automática do acesso após a
+  confirmação (revalidação da licença via `LicenseGate.check()`).
+- Sem Google Play Billing: o modelo Android usava plano anual
+  (`gptv_anual`) e vitalício (`gptv_premium_vitalicia`); o Samsung
+  usa apenas Paggone/Pix mensal. Nenhuma chave da Paggone vive no app.
+- O preço mensal vem do backend; sem valor devolvido, a tela exibe
+  "Consulte o valor no app" — nenhum preço inventado.
+
+### Canais, guia e player
+
+- Canais ao vivo, filmes e séries via Xtream Codes (`player_api.php`),
+  com categorias.
+- Guia de programação (EPG) com "Agora" e "A seguir" via
+  `get_short_epg`; streams diretos do servidor Xtream para a TV,
+  sem proxy de vídeo no backend.
+- Busca, favoritos e histórico (locais, no aparelho).
+- Player com controles de TV: play/pause, volume, mudo, áudio,
+  legendas, proporção de tela e mensagens de buffering, reconexão
+  e erro de conexão.
+
+### Idiomas
+
+- Três idiomas com as mesmas 179 chaves em todos os arquivos:
+  pt-BR (padrão), inglês e espanhol.
+- Troca de idioma imediata em Configurações, sem reiniciar o app.
+
+### Configurações
+
+- Idioma, qualidade de vídeo, perfil de buffer, proporção da tela,
+  idioma de áudio e de legenda.
+- Controle parental com alteração de PIN.
+- Link de parceria `parceiro.gptv.online` com abertura no navegador
+  da TV quando disponível.
+- Suporte via Telegram/WhatsApp (quando as URLs oficiais forem
+  configuradas), Sobre o app (versão 0.1.0) e Sair/Desconectar.
+
+### Documentação
+
+- `docs/PAGGONE.md`: contrato do backend de pagamento (endpoints,
+  request/response, fluxo completo e liberação automática).
+- `docs/CANAIS.md`: fonte de canais Xtream Codes (ações do
+  `player_api.php`, URLs de stream, EPG).
+- `docs/POLITICA-COBRANCA.md`: registro formal da revogação da
+  política de não-cobrança de 16/10/2026 e da decisão vigente de
+  10/12/2026 (trial de 15 dias + mensalidade via Paggone/Pix).
+
+### Pendente (fora da v0.1)
+
+- Ícone final `icon.png` a partir da logo do Android.
+- Backend: `POST /paggone/pix`, `GET /paggone/status`, webhook da
+  Paggone e preço mensal.
+- Contatos oficiais de suporte (Telegram/WhatsApp) em `config.js`.
+- Calibragem do EPG (lote de `get_short_epg` e cache local).
