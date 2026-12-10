@@ -1,7 +1,7 @@
 /* GPTV Streaming — Samsung Tizen v0.1.0
  * App: boot, pilha de telas, foco, erro global de rede e licença periódica.
  *
- * Fluxo de boot:
+ * Fluxo de boot (com progresso real na splash — ver js/splash.js):
  *   splash → settings/i18n → restaura sessão → revalida licença em
  *   background → sem sessão: connect | com sessão: home.
  * A verificação periódica de licença (15 min) só roda no modo Xtream;
@@ -174,10 +174,12 @@
     init: function () {
       if (booted) return;
       booted = true;
+      if (window.Splash) Splash.step('start', 'splash.stepStart');
       showScreen('splash');
       var settings = Store.getSettings();
       I18n.load(settings.language || 'pt-BR').then(function () {
         I18n.apply();
+        if (window.Splash) Splash.step('settings', 'splash.stepSettings');
         App.boot();
       }).catch(function () { App.boot(); });
     },
@@ -185,20 +187,28 @@
     boot: function () {
       var profile = Store.getProfile();
       var session = Store.getSession();
+      if (window.Splash) Splash.step('data', 'splash.stepData');
       if (!profile || !session) {
+        if (window.Splash) Splash.step('ready', 'splash.stepReady');
         setTimeout(function () { App.show('connect'); }, 900);
         return;
       }
       // Sessão existente: revalida a licença em background, sem bloquear.
+      if (window.Splash) Splash.step('license', 'splash.stepLicense');
       if (window.License) {
         License.check().then(function (res) {
+          if (window.Splash) Splash.step('ready', 'splash.stepReady');
           if (res && res.ok) { App.show('home'); }
           else { App.handleLicenseDenied(res); }
         }).catch(function () {
           // Sem rede: usa o cache de licença (tolerância offline de 72h).
+          if (window.Splash) Splash.step('ready', 'splash.stepReady');
           App.show('home');
         });
-      } else { App.show('home'); }
+      } else {
+        if (window.Splash) Splash.step('ready', 'splash.stepReady');
+        App.show('home');
+      }
       this.startLicenseTimer();
     },
 

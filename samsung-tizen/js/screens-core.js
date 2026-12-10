@@ -119,8 +119,13 @@
   /* ------------------------------------------------------------------ */
 
   function splash() {
-    var status = document.getElementById('splash-status');
-    if (status) status.textContent = t('app.preparing');
+    // O progresso real é marcado por App.init/App.boot (js/splash.js);
+    // aqui só fica o estado inicial, caso a splash seja reexibida.
+    if (window.Splash) Splash.step('start', 'splash.stepStart');
+    else {
+      var status = document.getElementById('splash-status');
+      if (status) status.textContent = t('app.preparing');
+    }
   }
 
   /* ------------------------------------------------------------------ */

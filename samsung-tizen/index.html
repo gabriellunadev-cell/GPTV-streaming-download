@@ -9,14 +9,19 @@
 <body>
 <div id="app">
 
-  <!-- Splash: conteúdo estático inicial; Screens.splash anima/gerencia -->
+  <!-- Splash: conteúdo estático inicial; Screens.splash anima/gerencia.
+       A barra acompanha o carregamento inicial real (js/splash.js):
+       iniciar → configurações → dados salvos → licença → pronto. -->
   <section class="screen active" id="screen-splash">
     <div class="screen-body center">
       <div>
         <div class="logo-big">GPTV<span> STREAMING</span></div>
         <p class="slogan" data-i18n="app.slogan">SEU STREAMING, SUA REGRA!</p>
-        <p class="loading-line" id="splash-status" data-i18n="app.preparing">Preparando seu conteúdo</p>
-        <div style="margin-top:32px"><div class="spinner"></div></div>
+        <p class="loading-line" id="splash-status" data-i18n="splash.stepStart">Iniciando o aplicativo</p>
+        <div class="splash-progress" id="splash-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" aria-label="Progresso do carregamento">
+          <i id="splash-progress-fill"></i>
+        </div>
+        <p class="splash-percent" id="splash-percent">8%</p>
       </div>
     </div>
   </section>
@@ -53,6 +58,7 @@
 <script src="js/storage.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/focus.js"></script>
+<script src="js/splash.js"></script>
 <script src="js/navbar.js"></script>
 <script src="js/api/control.js"></script>
 <script src="js/api/xtream.js"></script>
