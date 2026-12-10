@@ -201,6 +201,10 @@
     help.appendChild(btn(t('connect.partner'), 'ghost', function () { openExternal(GPTV_CONFIG.partnerUrl); }));
     root.appendChild(help);
 
+    // Aviso legal — igual ao modelo Android (ConnectScreen): a GPTV não
+    // fornece lista de reprodução; ela é responsabilidade do usuário.
+    root.appendChild(el('p', 'small muted', t('connect.disclaimer')));
+
     root.appendChild(el('div', 'key-hints', ''));
     var hints = root.querySelector('.key-hints');
     hints.innerHTML = '<span><b>↑ ↓ ← →</b> navegar</span><span><b>OK</b> selecionar</span>' +

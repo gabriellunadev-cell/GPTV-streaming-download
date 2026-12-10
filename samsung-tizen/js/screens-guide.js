@@ -51,12 +51,21 @@
   // ------------------------------------------------------------------
   // Helpers
   // ------------------------------------------------------------------
-  function t(key, fallback) {
+  // t(key, fallback, params): como I18n.t, com interpolação de {vars}.
+  // O 3º argumento é repassado a I18n.t e aplicado ao fallback quando o
+  // JSON não tem a chave (ex.: search.noResults usa {query}).
+  function t(key, fallback, params) {
     try {
       if (global.I18n && typeof global.I18n.t === 'function') {
-        return global.I18n.t(key) || fallback;
+        var v = global.I18n.t(key, params);
+        if (v) return v;
       }
     } catch (e) {}
+    if (typeof fallback === 'string' && params) {
+      fallback = fallback.replace(/\{(\w+)\}/g, function (_, k) {
+        return params[k] !== undefined ? String(params[k]) : '{' + k + '}';
+      });
+    }
     return fallback;
   }
 
@@ -320,14 +329,19 @@
             '<div class="hero-kicker">GPTV</div>' +
             '<h1 class="hero-title">' + esc(hero.name) + '</h1>' +
             (hero.plot ? '<p class="hero-plot">' + esc(hero.plot) + '</p>' : '') +
-            '<button class="btn btn-primary">' + esc(t('home.heroWatch', 'Assistir agora')) + '</button>' +
+            '<button class="btn btn-primary">' + esc(t('home.heroWatch', 'Assistir')) + '</button>' +
           '</div></div>';
       }
       if (trialDays > 0) {
         html += '<div class="trial-banner">' +
-          esc(t('home.trialDaysLeft', 'Faltam {days} dias do seu período grátis').replace('{days}', String(trialDays))) +
+          esc(t('home.trialDaysLeft', 'Teste gratuito — {days} dias restantes').replace('{days}', String(trialDays))) +
           '</div>';
       }
+      // Ordem das seções igual à do Android (HomeScreen): canais ao vivo
+      // antes de continuar assistindo.
+      html += '<section class="row"><h2>' + esc(t('home.featuredChannels', 'Canais ao vivo')) + '</h2><div class="row-items">';
+      featured.forEach(function (ch) { html += cardHtml('live', ch.id, ch.name, ch.icon); });
+      html += '</div></section>';
       if (continueList.length) {
         html += '<section class="row"><h2>' + esc(t('home.continueWatching', 'Continuar assistindo')) + '</h2><div class="row-items">';
         continueList.forEach(function (h) {
@@ -335,21 +349,18 @@
         });
         html += '</div></section>';
       }
-      html += '<section class="row"><h2>' + esc(t('home.featuredChannels', 'Canais em destaque')) + '</h2><div class="row-items">';
-      featured.forEach(function (ch) { html += cardHtml('live', ch.id, ch.name, ch.icon); });
-      html += '</div></section>';
       if (movies.length) {
         html += '<section class="row"><h2>' + esc(t('home.newReleases', 'Lançamentos')) + '</h2><div class="row-items">';
         movies.forEach(function (m) { html += cardHtml('vod', m.id, m.name, m.cover || m.icon); });
         html += '</div></section>';
       }
       if (series.length) {
-        html += '<section class="row"><h2>' + esc(t('home.series', 'Séries')) + '</h2><div class="row-items">';
+        html += '<section class="row"><h2>' + esc(t('home.series', 'Séries em destaque')) + '</h2><div class="row-items">';
         series.forEach(function (s) { html += cardHtml('series', s.id, s.name, s.cover); });
         html += '</div></section>';
       }
       if (!featured.length && !movies.length && !series.length) {
-        html += '<p class="empty">' + esc(t('home.noContent', 'Nenhum conteúdo disponível no momento.')) + '</p>';
+        html += '<p class="empty">' + esc(t('home.noContent', 'Nenhum conteúdo carregado')) + '</p>';
       }
       html += '</div>';
       sec.innerHTML = html;
@@ -473,7 +484,7 @@
     }
     html += '<div class="channel-grid">';
     if (!shown.length) {
-      html += '<p class="empty">' + esc(t('channels.noChannels', 'Nenhum canal nesta categoria.')) + '</p>';
+      html += '<p class="empty">' + esc(t('channels.noChannels', 'Nenhum canal encontrado')) + '</p>';
     }
     shown.forEach(function (ch) {
       var fav = favIds[ch.id] ? ' ★' : '';
@@ -1273,9 +1284,9 @@
         }
       }
     });
-    var html = '<div class="mylist"><h1>' + esc(t('mylist.title', 'Minha lista')) + '</h1>';
+    var html = '<div class="mylist"><h1>' + esc(t('mylist.title', 'Minha Lista')) + '</h1>';
     if (!favs.length) {
-      html += '<p class="empty">' + esc(t('mylist.empty', 'Você ainda não tem favoritos.')) + '</p>';
+      html += '<p class="empty">' + esc(t('mylist.empty', 'Sua lista está vazia')) + '</p>';
     } else {
       html += '<div class="poster-grid">';
       favs.forEach(function (f) {
@@ -1300,8 +1311,8 @@
     sec.innerHTML =
       '<div class="search"><h1>' + esc(t('search.title', 'Buscar')) + '</h1>' +
       '<input id="search-input" class="search-input focusable" type="text" placeholder="' +
-      esc(t('search.placeholder', 'Digite o nome do canal, filme ou série…')) + '" value="' + esc(State.searchQuery) + '">' +
-      '<p class="search-hint">' + esc(t('search.hint', 'Digite e confirme para buscar.')) + '</p>' +
+      esc(t('search.placeholder', 'Buscar canais, filmes e séries')) + '" value="' + esc(State.searchQuery) + '">' +
+      '<p class="search-hint">' + esc(t('search.hint', 'Digite pelo menos duas letras para buscar em canais, filmes e séries ao mesmo tempo.')) + '</p>' +
       '<div id="search-results" class="search-results"></div></div>';
     var input = $('search-input');
     Nav.activate('search', {
@@ -1347,7 +1358,7 @@
       var total = r.channels.length + r.movies.length + r.series.length;
       var html = '';
       if (!total) {
-        html = '<p class="empty">' + esc(t('search.noResults', 'Nenhum resultado para sua busca.')) + '</p>';
+        html = '<p class="empty">' + esc(t('search.noResults', 'Não encontramos nada com “{query}”. Tente outro termo.', { query: q })) + '</p>';
       } else {
         html += '<div class="poster-grid">';
         r.channels.forEach(function (ch) { html += cardHtml('live', ch.id, ch.name, ch.icon); });
@@ -1398,7 +1409,7 @@
       html += '<button class="btn focusable" data-action="clear">' + esc(t('history.clear', 'Limpar histórico')) + '</button>';
     }
     if (!hist.length) {
-      html += '<p class="empty">' + esc(t('history.empty', 'Nada assistido ainda.')) + '</p>';
+      html += '<p class="empty">' + esc(t('history.empty', 'Nada por aqui')) + '</p>';
     } else {
       html += '<div class="history-list">';
       hist.forEach(function (h) {
