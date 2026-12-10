@@ -22,8 +22,7 @@
  *
  * Chaves i18n usadas neste arquivo:
  *   error.network, error.server, error.timeout, error.unauthorized,
- *   error.forbidden, error.tooManyRequests, error.invalidCode,
- *   error.codeExpired, error.unknown
+ *   error.forbidden, error.tooManyRequests, error.invalidCode
  */
 
 (function (global) {
@@ -229,7 +228,7 @@
       p = p || {};
       if (!p.code || !String(p.code).trim()) {
         return Promise.reject(ApiError('badRequest', 400,
-          t('error.invalidCode', 'Digite o código de acesso.')));
+          t('error.invalidCode', 'Dados inválidos. Verifique e tente novamente.')));
       }
       return request('POST', '/auth/code', {
         code: String(p.code).trim(),

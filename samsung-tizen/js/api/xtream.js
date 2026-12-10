@@ -18,7 +18,7 @@
  *
  * Chaves i18n usadas neste arquivo:
  *   error.network, error.server, error.timeout, error.xtreamAuth,
- *   error.xtreamExpired, error.xtreamInvalid, error.unknown
+ *   error.xtreamExpired, error.xtreamInvalid
  */
 
 (function (global) {
@@ -145,7 +145,7 @@
         if (timer) clearTimeout(timer);
         if (!res.ok) {
           throw XtreamError('server',
-            t('error.server', 'Erro no painel Xtream. Tente novamente mais tarde.'));
+            t('error.server', 'Erro no servidor. Tente novamente mais tarde.'));
         }
         return res.text();
       }).then(function (text) {
@@ -165,7 +165,7 @@
         }
         if (err && err.name === 'XtreamError') throw err;
         throw XtreamError('network',
-          t('error.network', 'Sem conexão com o painel Xtream. Verifique a internet da TV.'));
+          t('error.network', 'Sem conexão com o servidor. Verifique a internet da TV.'));
       });
     });
   }
@@ -300,7 +300,7 @@
         }
         if (status && status !== 'active') {
           throw XtreamError('auth',
-            t('error.xtreamAuth', 'Conta do painel inativa. Fale com seu fornecedor.'));
+            t('error.xtreamAuth', 'Usuário ou senha do painel incorretos.'));
         }
         if (expDate > 0 && expDate * 1000 <= Date.now()) {
           throw XtreamError('expired',
@@ -323,7 +323,7 @@
         // Nunca vazar a senha em logs/erros: a URL nunca é incluída.
         if (err && err.name === 'XtreamError') throw err;
         throw XtreamError('network',
-          t('error.network', 'Sem conexão com o painel Xtream. Verifique a internet da TV.'));
+          t('error.network', 'Sem conexão com o servidor. Verifique a internet da TV.'));
       });
     },
 

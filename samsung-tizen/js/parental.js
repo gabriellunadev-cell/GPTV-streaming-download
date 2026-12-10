@@ -16,11 +16,9 @@
  * Dependências: Store (construtor A), Focus (construtor A, opcional).
  *
  * Chaves i18n usadas neste arquivo:
- *   parental.title, parental.enterPin, parental.setPin,
- *   parental.changePin, parental.currentPin, parental.newPin,
- *   parental.confirmPin, parental.wrongPin, parental.pinMismatch,
- *   parental.pinSet, parental.pinRemoved, parental.adultBlocked,
- *   parental.pinRequired, parental.cancel
+ *   parental.title, parental.wrongPin, parental.pinMismatch,
+ *   parental.pinSet, parental.pinRemoved, parental.pinRequired,
+ *   parental.cancel, settings.pinWrong
  */
 
 (function (global) {
@@ -100,7 +98,7 @@
     /** Altera o PIN (exige o atual). Devolve {ok, error?, message?}. */
     changePin: function (currentPin, newPin, confirmPin) {
       if (!this.verify(currentPin)) {
-        return { ok: false, error: 'wrong', message: t('parental.wrongPin', 'PIN atual incorreto.') };
+        return { ok: false, error: 'wrong', message: t('settings.pinWrong', 'PIN atual incorreto.') };
       }
       return this.setPin(newPin, confirmPin);
     },
@@ -108,7 +106,7 @@
     /** Remove o PIN (exige o atual). */
     removePin: function (currentPin) {
       if (!this.verify(currentPin)) {
-        return { ok: false, error: 'wrong', message: t('parental.wrongPin', 'PIN atual incorreto.') };
+        return { ok: false, error: 'wrong', message: t('settings.pinWrong', 'PIN atual incorreto.') };
       }
       storeRemove(PIN_KEY);
       storeRemove(LOCKED_UNTIL_KEY);

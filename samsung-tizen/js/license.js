@@ -29,7 +29,7 @@
  *
  * Chaves i18n usadas neste arquivo:
  *   license.trialExpired, license.expired, license.revoked,
- *   license.offlineGrace, license.unverified, license.paymentRequired
+ *   license.offlineGrace, license.unverified
  */
 
 (function (global) {

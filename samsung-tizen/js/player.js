@@ -38,7 +38,7 @@
  * Chaves i18n usadas neste arquivo:
  *   player.loading, player.buffering, player.error, player.errorRetry,
  *   player.errorDead, player.errorNetwork, player.errorFormat,
- *   player.reconnecting, player.live, player.noSignal
+ *   player.reconnecting
  */
 
 (function (global) {
@@ -409,7 +409,7 @@
         var delay = RETRY_BASE_MS * this._retryCount;
         this._setState(PHASES.RECONNECTING, {
           attempt: this._retryCount, max: MAX_RETRIES,
-          message: t('player.reconnecting', 'Reconectando…')
+          message: t('player.reconnecting', 'Reconectando...')
         });
         var self = this;
         this._clearRetryTimer();
@@ -677,8 +677,8 @@
     statusMessage: function () {
       switch (this.state) {
         case PHASES.LOADING: return t('player.loading', 'Carregando…');
-        case PHASES.BUFFERING: return t('player.buffering', 'Carregando…');
-        case PHASES.RECONNECTING: return t('player.reconnecting', 'Reconectando…');
+        case PHASES.BUFFERING: return t('player.buffering', 'Carregando...');
+        case PHASES.RECONNECTING: return t('player.reconnecting', 'Reconectando...');
         case PHASES.ERROR: return t('player.error', 'Não foi possível reproduzir este conteúdo.');
         case PHASES.PLAYING: return '';
         case PHASES.PAUSED: return '';
