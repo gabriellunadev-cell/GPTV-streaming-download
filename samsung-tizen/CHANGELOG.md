@@ -2,6 +2,25 @@
 
 ## 0.1.0 — 2026-12-10
 
+### Integração final
+
+- Fiação das telas novas: `index.html` ganhou as seções
+  `screen-legal`, `screen-policy`, `screen-continue` e
+  `screen-channeldetail` e os scripts `js/screens-legal.js` e
+  `js/screens-continue.js` (depois de `screens-guide.js`); o array
+  `SCREENS` de `js/app.js` aceita as rotas `legal`, `policy`,
+  `continue` e `channeldetail`.
+- A rota Legal em Configurações abre a tela de verdade — o aviso de
+  "em breve" da fase de navegação foi removido.
+- Teclas coloridas no player alinhadas ao Android e ao mapeamento
+  global: vermelho sai do player (voltar) e verde alterna
+  reproduzir/pausar; a linha de dicas do player mostra as quatro
+  teclas (vermelho, verde, amarelo, azul).
+- Estilos das telas do guia, Legal, Continuar assistindo, detalhe do
+  canal, pagamento e PIN parental — antes sem regra de CSS própria —
+  agora seguem o mesmo tema escuro (espaçamento, tipografia,
+  contraste e anel de foco do controle remoto).
+
 Primeira versão do GPTV Streaming para Samsung Tizen — v0.1 construída
 a partir do modelo Android (`com.rork.gptv`), adaptada para TV
 (controle remoto, tela grande, WebView Tizen).
@@ -58,8 +77,8 @@ a partir do modelo Android (`com.rork.gptv`), adaptada para TV
   remoto (setas + OK).
 - Teclas coloridas iguais às do Android TV: vermelho = voltar,
   verde = reproduzir o canal em foco (ou o primeiro ao vivo),
-  amarelo = buscar, azul = histórico. No player, vermelho/verde
-  pausam e retomam.
+  amarelo = buscar, azul = histórico. No player, vermelho sai do
+  player (voltar) e verde alterna reproduzir/pausar.
 
 ### Configurações
 

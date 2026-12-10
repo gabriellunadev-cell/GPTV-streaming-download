@@ -444,16 +444,9 @@
       on('settings-change-pin', 'click', function () { self._renderPinForm(); });
       on('settings-remove-pin', 'click', function () { self._renderPinForm(true); });
       on('settings-open-legal', 'click', function () {
-        // A tela Legal é criada pela outra frente; enquanto ela não
-        // existir, avisa em vez de não fazer nada.
-        if (el('screen-legal') || (global.Screens && global.Screens.legal)) show('legal');
-        else if (global.App && typeof global.App.modal === 'function') {
-          global.App.modal({
-            title: t('settings.legal'),
-            body: t('settings.legalSoon'),
-            actions: [{ label: t('common.close'), primary: true }]
-          });
-        }
+        // A tela Legal existe (js/screens-legal.js, com <section> em
+        // index.html e rota em App.SCREENS): abre direto, sem aviso.
+        show('legal');
       });
       on('settings-partner-open', 'click', function () { openExternal(partnerUrl); });
       on('support-telegram', 'click', function () { openExternal(support.telegramUrl); });
