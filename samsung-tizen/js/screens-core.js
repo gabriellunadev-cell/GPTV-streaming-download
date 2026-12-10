@@ -13,7 +13,8 @@
  *   XtreamApi.normalizeBaseUrl(raw)      -> string
  *       Aceita host:porta, com/sem http(s), ou URL player_api.php colada.
  *   XtreamApi.login(baseUrl, username, password)
- *       -> Promise<{ ok, userInfo, serverInfo }> — autentica no painel Xtream.
+ *       -> Promise<{ auth, status, expDate, maxConnections, isTrial,
+ *          username, server }> — autentica no painel Xtream.
  *       Rejeita com Error({ code: 'AUTH' | 'TRANSPORT' }) para distinguir
  *       falha de autenticação (para imediatamente) de falha de transporte
  *       (tenta o próximo DNS).
@@ -340,10 +341,11 @@
         var base = XtreamApi.normalizeBaseUrl(dnsList[i].url);
         setBusy(true, t('code.tryingNextServer', { n: i + 1, total: dnsList.length }));
         XtreamApi.login(base, username, password).then(function (login) {
-          if (!login || !login.ok) { showError(t('code.authFailed')); return; }
+          if (!login || !login.auth) { showError(t('code.authFailed')); return; }
           var profile = {
             mode: 'code', code: digits, username: username, password: password,
-            baseUrl: base, userInfo: login.userInfo, serverInfo: login.serverInfo
+            baseUrl: base,
+            account: { status: login.status, expDate: login.expDate, maxConnections: login.maxConnections, isTrial: login.isTrial }
           };
           Store.setProfile(profile);
           Store.setSession({ mode: 'code', installId: Store.installId(), createdAt: Date.now() });
@@ -410,6 +412,10 @@
     form.appendChild(el('p', 'hint', t('xtream.urlPlaceholder')));
     var connectBtn = btn(t('xtream.connect'), 'primary', submit, false);
     form.appendChild(connectBtn);
+    // "Testar conexão" (Android: ConnectScreen): valida URL+usuário+senha
+    // no painel sem salvar perfil/sessão nem registrar o trial.
+    var testBtn = btn(t('xtream.testConnection'), 'ghost', testConnection, false);
+    form.appendChild(testBtn);
     form.appendChild(buildKeyboard(urlInput));
     root.appendChild(form);
 
@@ -423,6 +429,52 @@
     }
     function showError(msg) { statusBox.innerHTML = ''; statusBox.appendChild(errorBox(msg)); }
 
+    var testing = false;
+
+    function testOkText(login) {
+      var text = t('xtream.testOk');
+      var status = String(login.status || 'active').toLowerCase();
+      text += ' \u00b7 ' + (status === 'active' ? t('xtream.testActive') : status);
+      if (login.expDate > 0) {
+        var when = new Date(login.expDate * 1000);
+        var lang = 'pt-BR';
+        try { lang = (global.I18n && (global.I18n.current || global.I18n.language)) || 'pt-BR'; } catch (e) {}
+        text += t('xtream.testExpires', { date: when.toLocaleDateString(lang) });
+      }
+      if (login.maxConnections) {
+        text += t('xtream.testConnections', { n: login.maxConnections });
+      }
+      return text;
+    }
+
+    function testConnection() {
+      if (testing) return;
+      var rawUrl = urlInput.value.trim();
+      var username = userInput.value.trim();
+      var password = passInput.value;
+      if (!rawUrl || !username || !password) { showError(t('xtream.invalidUrl')); return; }
+      var base;
+      try { base = XtreamApi.normalizeBaseUrl(rawUrl); }
+      catch (e) { showError(t('xtream.invalidUrl')); return; }
+      testing = true;
+      statusBox.innerHTML = '';
+      var busy = el('div', 'buffering');
+      busy.innerHTML = '<div class="spinner small"></div><p>' + t('xtream.testing') + '</p>';
+      statusBox.appendChild(busy);
+      XtreamApi.login(base, username, password).then(function (login) {
+        testing = false;
+        statusBox.innerHTML = '';
+        var ok = el('div', 'success-box', testOkText(login));
+        ok.setAttribute('role', 'status');
+        statusBox.appendChild(ok);
+      }).catch(function (err) {
+        testing = false;
+        if (err && (err.code === 'auth' || err.code === 'expired')) showError(t('xtream.authFailed'));
+        else if (err && err.message) showError(err.message);
+        else showError(t('common.networkError'));
+      });
+    }
+
     function submit() {
       var rawUrl = urlInput.value.trim();
       var username = userInput.value.trim();
@@ -433,13 +485,13 @@
       catch (e) { showError(t('xtream.invalidUrl')); return; }
       setBusy(true);
       XtreamApi.login(base, username, password).then(function (login) {
-        if (!login || !login.ok) { showError(t('xtream.authFailed')); return; }
+        if (!login || !login.auth) { showError(t('xtream.authFailed')); return; }
         return ControlApi.authXtream({
           installId: Store.installId(), baseUrl: base, username: username
         }).then(function (auth) {
           var profile = {
             mode: 'xtream', baseUrl: base, username: username, password: password,
-            userInfo: login.userInfo, serverInfo: login.serverInfo,
+            account: { status: login.status, expDate: login.expDate, maxConnections: login.maxConnections, isTrial: login.isTrial },
             trial: auth && auth.trial ? auth.trial : null
           };
           Store.setProfile(profile);
