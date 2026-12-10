@@ -29,12 +29,14 @@ a { color: var(--accent); text-decoration: none; }
   --canvas-elevated: #0B1220;
   --surface: #101826;
   --surface-card: #16202E;
+  --surface-high: #1D2A3B;
   --outline: #223145;
   --text-primary: #F2F6FA;
   --text-secondary: #8CA0B3;
   --text-muted: #5C6E80;
   --accent: #12E4F0;
-  --accent-dim: rgba(18, 228, 240, .14);
+  --accent-dim: rgba(18, 228, 240, .20);
+  --sapphire: #2F6BFF;
   --danger: #FF5A5A;
   --success: #33D17A;
   --live-red: #FF3B3B;
@@ -115,7 +117,7 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
   background: var(--surface-card); border: 2px solid var(--outline);
   color: var(--text-primary); transition: transform .12s, box-shadow .12s;
 }
-.btn.primary { background: var(--gradient-accent); color: #04222A; border-color: transparent; }
+.btn.primary { background: var(--gradient-accent); color: #04252B; border-color: transparent; }
 .btn.danger { background: rgba(255,90,90,.14); color: var(--danger); border-color: rgba(255,90,90,.4); }
 .btn.ghost { background: transparent; }
 .btn.large { padding: 20px 44px; font-size: 24px; }
@@ -268,11 +270,11 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
   background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.25);
   display: flex; align-items: center; justify-content: center; font-size: 28px;
 }
-.player-btn.main { width: 92px; height: 92px; background: var(--accent); color: #04222A; border-color: transparent; font-size: 36px; }
+.player-btn.main { width: 92px; height: 92px; background: var(--accent); color: #04252B; border-color: transparent; font-size: 36px; }
 
 /* ---------- Diálogos / erro / loading ---------- */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 100; background: rgba(3, 6, 12, .78);
+  position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 13, .8);
   display: none; align-items: center; justify-content: center;
 }
 .modal-backdrop.active { display: flex; }
@@ -320,7 +322,7 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
 .key-hints b { color: var(--text-secondary); }
 .key-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; }
 .key-dot.red { background: var(--live-red); } .key-dot.green { background: var(--success); }
-.key-dot.yellow { background: var(--gold); } .key-dot.blue { background: #3B82F6; }
+.key-dot.yellow { background: var(--gold); } .key-dot.blue { background: var(--sapphire); }
 
 /* ---------- Pagamento / QR ---------- */
 .qr-box { width: 280px; height: 280px; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #111; font-weight: 700; }
