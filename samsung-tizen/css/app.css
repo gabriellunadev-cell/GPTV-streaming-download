@@ -354,6 +354,64 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
    barra não empurrar o fim da lista para fora da tela. */
 .screen.has-nav > div:not(.main-nav) { flex: 1; min-height: 0; overflow-y: auto; }
 
+/* ---------- Configurações ---------- */
+.settings-screen { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.settings-groups {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 28px; padding-right: 8px;
+}
+.setting-group {
+  background: var(--surface); border: 2px solid var(--outline);
+  border-radius: var(--radius); padding: 24px 30px 18px;
+  display: flex; flex-direction: column;
+}
+.setting-group-title { font-size: 26px; margin-bottom: 10px; }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; padding: 13px 0; border-top: 1px solid var(--outline);
+}
+.setting-group-title + .setting-row { border-top: none; }
+.setting-label { font-size: 21px; font-weight: 700; }
+.setting-value { font-size: 19px; color: var(--text-secondary); text-align: right; }
+.setting-options { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.setting-desc { font-size: 16px; color: var(--text-muted); padding: 4px 0 10px; }
+.setting-note { font-size: 17px; color: var(--text-secondary); }
+.chip.active {
+  background: var(--accent-dim); color: var(--accent);
+  border-color: rgba(18, 228, 240, .45);
+}
+.pin-form { display: flex; flex-direction: column; gap: 14px; padding: 16px 0 8px; }
+.pin-form[hidden] { display: none; }
+.pin-label {
+  display: flex; flex-direction: column; gap: 8px;
+  font-size: 17px; font-weight: 700; color: var(--text-secondary);
+}
+.pin-input {
+  width: 100%; padding: 16px 20px; font-size: 22px; letter-spacing: 8px;
+  background: var(--canvas-elevated); border: 2px solid var(--outline);
+  border-radius: var(--radius-sm); color: var(--text-primary);
+}
+.pin-input:focus { border-color: var(--accent); outline: none; }
+.pin-error { color: var(--danger); font-size: 17px; min-height: 24px; }
+.screen-actions { display: flex; gap: 16px; padding-top: 20px; }
+
+/* Aliases usados pelas telas de pagamento/configurações. */
+.btn.btn-primary { background: var(--gradient-accent); color: #04252B; border-color: transparent; }
+.btn.btn-secondary { background: var(--surface-card); border: 2px solid var(--outline); }
+.btn.btn-ghost { background: transparent; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 48px; z-index: 200;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface-high); border: 2px solid var(--outline);
+  color: var(--text-primary); padding: 16px 28px; border-radius: 999px;
+  font-size: 19px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; box-shadow: var(--shadow-card);
+  max-width: 86vw; text-align: center;
+}
+.toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 /* ---------- Responsividade 1280x720 ---------- */
 @media (max-width: 1366px) {
   body { font-size: 17px; }
@@ -371,4 +429,8 @@ p.lead { font-size: 22px; color: var(--text-secondary); }
   .main-nav-brand { font-size: 22px; }
   .main-nav-item { padding: 10px 16px; font-size: 17px; }
   .screen.has-nav { padding-top: 18px; }
+  .setting-group { padding: 18px 22px 12px; }
+  .setting-group-title { font-size: 22px; }
+  .setting-label { font-size: 18px; }
+  .setting-value { font-size: 16px; }
 }

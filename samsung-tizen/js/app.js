@@ -22,7 +22,7 @@
 
   var SCREENS = ['splash', 'connect', 'code', 'xtream', 'home', 'channels',
     'movies', 'series', 'detail', 'player', 'epg', 'settings', 'payment',
-    'mylist', 'search', 'history'];
+    'mylist', 'search', 'history', 'legal'];
 
   // Telas do guia (screens-guide.js): usam o Nav espacial próprio.
   var GUIDE_SCREENS = ['home', 'channels', 'movies', 'series', 'detail',
@@ -42,6 +42,9 @@
     var fn = window.Screens && Screens[screenId];
     if (typeof fn === 'function') {
       try { fn(params || {}); } catch (e) { console.error('[GPTV] render ' + screenId, e); }
+    } else if (fn && typeof fn.render === 'function') {
+      // Telas-objeto (ex.: settings, payment): renderizam a si mesmas.
+      try { fn.render(params || {}); } catch (e) { console.error('[GPTV] render ' + screenId, e); }
     }
     var section = el(screenId);
     if (section) {
