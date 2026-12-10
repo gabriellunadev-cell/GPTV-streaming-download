@@ -16,9 +16,6 @@
  * Dependências: XtreamApi, Store, ParentalControl (opcional, para
  * filtrar conteúdo adulto bloqueado).
  *
- * Chaves i18n usadas neste arquivo:
- *   category.all, category.favorites, category.sports,
- *   category.movies, category.series, category.adult
  */
 
 (function (global) {

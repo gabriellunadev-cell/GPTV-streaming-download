@@ -5,23 +5,22 @@
  *
  * Chaves usadas por ESTE construtor (casca / telas core) — o construtor C
  * deve garantir que existam em pt-BR, en e es:
- *   app.slogan, app.preparing, app.loading
- *   common.back, common.cancel, common.confirm, common.save, common.delete,
+ *   app.slogan, app.preparing
+ *   common.back, common.confirm, common.delete,
  *   common.retry, common.loading, common.error, common.networkError,
- *   common.close, common.search, common.yes, common.no
+ *   common.close, common.search
  *   connect.title, connect.subtitle, connect.codeCardTitle, connect.codeCardDesc,
  *   connect.xtreamCardTitle, connect.xtreamCardDesc, connect.savedProfiles,
- *   connect.switchProfile, connect.removeProfile, connect.help, connect.partner
- *   code.title, code.subtitle, code.enterCode, code.invalidCode,
+ *   connect.switchProfile, connect.help, connect.partner
+ *   code.title, code.subtitle, code.invalidCode,
  *   code.checking, code.notFound, code.linkAccount, code.username,
  *   code.password, code.usernamePlaceholder, code.passwordPlaceholder,
  *   code.connecting, code.authFailed, code.serverUnreachable, code.tryingNextServer
  *   xtream.title, xtream.subtitle, xtream.url, xtream.urlPlaceholder,
  *   xtream.username, xtream.password, xtream.connect, xtream.connecting,
- *   xtream.invalidUrl, xtream.authFailed, xtream.welcomeTitle, xtream.welcomeBody,
- *   xtream.welcomeTrialDays
+ *   xtream.invalidUrl, xtream.authFailed, xtream.welcomeTitle, xtream.welcomeBody
  *   settings.* (ver screens-core / settings — chaves listadas no README)
- *   error.offlineTitle, error.offlineBody, error.licenseExpiredTitle,
+ *   error.offlineTitle, error.licenseExpiredTitle,
  *   error.licenseExpiredBody, error.goToPayment
  *   payment.* (ver screens-payment — construtor C)
  */

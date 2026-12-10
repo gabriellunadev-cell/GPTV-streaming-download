@@ -21,28 +21,24 @@
  * LicenseGate, ParentalControl.
  *
  * Chaves i18n usadas neste arquivo:
- *   nav.home, nav.channels, nav.movies, nav.series, nav.epg,
- *   nav.mylist, nav.search, nav.history, nav.settings,
  *   home.heroWatch, home.continueWatching, home.featuredChannels,
  *   home.newReleases, home.series, home.noContent, home.trialDaysLeft,
- *   channels.title, channels.all, channels.favorites, channels.sports,
+ *   channels.title, channels.all, channels.favorites,
  *   channels.noChannels, channels.now, channels.next,
  *   movies.title, movies.noMovies, series.title, series.noSeries,
- *   series.season, series.episode, series.episodes,
- *   detail.play, detail.synopsis, detail.cast, detail.director,
- *   detail.genre, detail.duration, detail.rating, detail.addFavorite,
- *   detail.removeFavorite, detail.nextEpisodeIn,
+ *   series.season, series.episode,
+ *   detail.play, detail.cast, detail.director,
+ *   detail.addFavorite, detail.removeFavorite, detail.nextEpisodeIn,
  *   epg.title, epg.noEpg, epg.now, epg.next,
- *   player.live, player.audio, player.subtitles, player.quality,
- *   player.aspect, player.favorite, player.epg, player.retry,
- *   player.pressOk, player.channelNotFound, player.nextEpisode,
+ *   player.audio, player.subtitles, player.quality,
+ *   player.aspect, player.epg, player.retry,
+ *   player.channelNotFound, player.nextEpisode,
  *   player.endOfSeason, player.searchHint, player.historyHint,
  *   mylist.title, mylist.empty, mylist.remove,
  *   search.title, search.placeholder, search.noResults, search.hint,
  *   history.title, history.empty, history.clear, history.cleared,
  *   common.loading, common.error, common.retry, common.back,
- *   common.cancel, common.confirm, common.minutes, common.hours,
- *   parental.adultBlocked
+ *   common.confirm
  */
 
 (function (global) {
