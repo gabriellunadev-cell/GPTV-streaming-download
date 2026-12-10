@@ -23,7 +23,9 @@
  * Chaves i18n usadas neste arquivo:
  *   home.heroWatch, home.continueWatching, home.featuredChannels,
  *   home.newReleases, home.series, home.noContent, home.trialDaysLeft,
+ *   home.recentChannels, home.viewAll,
  *   channels.title, channels.all, channels.favorites,
+ *   channels.sports, channels.noSports, channels.details,
  *   channels.noChannels, channels.now, channels.next,
  *   movies.title, movies.noMovies, series.title, series.noSeries,
  *   series.season, series.episode,
@@ -93,8 +95,17 @@
     } catch (e) {}
   }
 
-  /** Credenciais Xtream salvas no login: { baseUrl, username, password }. */
+  /** Credenciais Xtream do perfil salvo: { baseUrl, username, password }.
+   *  O perfil (Store.getProfile) é a fonte real; a chave legada
+   *  'xtream' fica como fallback. */
   function creds() {
+    try {
+      var p = global.Store && typeof global.Store.getProfile === 'function'
+        ? global.Store.getProfile() : null;
+      if (p && p.baseUrl && p.username) {
+        return { baseUrl: p.baseUrl, username: p.username, password: p.password || '' };
+      }
+    } catch (e) {}
     return storeGet('xtream', null);
   }
 
@@ -334,24 +345,32 @@
           '</div>';
       }
       // Ordem das seções igual à do Android (HomeScreen): canais ao vivo
-      // antes de continuar assistindo.
-      html += '<section class="row"><h2>' + esc(t('home.featuredChannels', 'Canais ao vivo')) + '</h2><div class="row-items">';
+      // antes de continuar assistindo; "Canais recentes" depois de
+      // continuar assistindo, antes dos lançamentos.
+      var recentList = global.Channels.recentChannels(12);
+      html += '<section class="row">' + sectionHead(t('home.featuredChannels', 'Canais ao vivo'), 'channels') + '<div class="row-items">';
       featured.forEach(function (ch) { html += cardHtml('live', ch.id, ch.name, ch.icon); });
       html += '</div></section>';
       if (continueList.length) {
-        html += '<section class="row"><h2>' + esc(t('home.continueWatching', 'Continuar assistindo')) + '</h2><div class="row-items">';
+        html += '<section class="row">' + sectionHead(t('home.continueWatching', 'Continuar assistindo'), 'continue') + '<div class="row-items">';
         continueList.forEach(function (h) {
-          html += cardHtml(h.kind, h.id, h.name, h.icon, h.positionSeconds);
+          var prog = global.Channels.continueProgress(h);
+          html += cardHtml(h.kind, h.id, h.name, h.icon, h.positionSeconds, prog.fraction);
         });
         html += '</div></section>';
       }
+      if (recentList.length) {
+        html += '<section class="row">' + sectionHead(t('home.recentChannels', 'Canais recentes'), 'channels') + '<div class="row-items">';
+        recentList.forEach(function (h) { html += recentCardHtml(h); });
+        html += '</div></section>';
+      }
       if (movies.length) {
-        html += '<section class="row"><h2>' + esc(t('home.newReleases', 'Lançamentos')) + '</h2><div class="row-items">';
+        html += '<section class="row">' + sectionHead(t('home.newReleases', 'Lançamentos'), 'movies') + '<div class="row-items">';
         movies.forEach(function (m) { html += cardHtml('vod', m.id, m.name, m.cover || m.icon); });
         html += '</div></section>';
       }
       if (series.length) {
-        html += '<section class="row"><h2>' + esc(t('home.series', 'Séries em destaque')) + '</h2><div class="row-items">';
+        html += '<section class="row">' + sectionHead(t('home.series', 'Séries em destaque'), 'series') + '<div class="row-items">';
         series.forEach(function (s) { html += cardHtml('series', s.id, s.name, s.cover); });
         html += '</div></section>';
       }
@@ -362,15 +381,56 @@
       sec.innerHTML = html;
       var first = sec.querySelector('.focusable');
       if (first) Nav.focus(first);
+      // Preenche "agora" + progresso dos canais recentes em 2º plano.
+      fillRecentEpg(recentList);
     }).catch(function () {
       sec.innerHTML = errorHtml(t('common.error', 'Não foi possível carregar o conteúdo.'));
       bindRetry(sec, renderHome);
     });
   }
 
-  function cardHtml(kind, id, name, img, positionSeconds) {
+  /** Cabeçalho de seção da Home com "Ver tudo ›" (Android: SectionHeader).
+   *  O destino usa a ação 'goto' já tratada no onOk da Home. */
+  function sectionHead(title, target) {
+    return '<div class="section-title"><h2>' + esc(title) + '</h2>' +
+      '<button class="more focusable" data-action="goto" data-target="' + esc(target) + '">' +
+      esc(t('home.viewAll', 'Ver tudo ›')) + '</button></div>';
+  }
+
+  /** Cartão de canal recente: logo, nome, programa atual e progresso do EPG. */
+  function recentCardHtml(h) {
+    return '<div class="card focusable" data-action="open" data-kind="live" data-id="' + h.id + '" tabindex="0">' +
+      (h.icon ? '<img class="card-img" src="' + esc(h.icon) + '" alt="' + esc(h.name) + '" loading="lazy" onerror="this.style.display=\'none\'">' :
+        '<div class="card-img poster-fallback"><span>' + esc((h.name || '?').charAt(0).toUpperCase()) + '</span></div>') +
+      '<div class="card-title">' + esc(h.name) + '</div>' +
+      '<div class="card-epg" data-epg-for="' + h.id + '"></div>' +
+      '<div class="card-progress"><span data-epg-bar="' + h.id + '" style="width:0%"></span></div></div>';
+  }
+
+  function fillRecentEpg(recentList) {
+    var c = creds();
+    if (!c || !recentList || !recentList.length) return;
+    recentList.forEach(function (h) {
+      var ch = global.Channels.channelById(h.id);
+      if (!ch) return;
+      global.Epg.nowNext(c, ch).then(function (nn) {
+        var label = document.querySelector('[data-epg-for="' + ch.id + '"]');
+        var bar = document.querySelector('[data-epg-bar="' + ch.id + '"]');
+        if (label) {
+          if (nn.now) label.textContent = t('channels.now', 'Agora') + ': ' + nn.now.title;
+          else if (nn.next) label.textContent = t('channels.next', 'A seguir') + ': ' + nn.next.title;
+        }
+        if (bar && nn.now) bar.style.width = Math.round(nn.now.progress * 100) + '%';
+      }).catch(function () {});
+    });
+  }
+
+  function cardHtml(kind, id, name, img, positionSeconds, fraction) {
     var progress = '';
-    if (positionSeconds) {
+    if (fraction !== undefined && fraction !== null) {
+      progress = '<div class="card-progress"><span style="width:' +
+        Math.round(Math.min(1, Math.max(0, fraction)) * 100) + '%"></span></div>';
+    } else if (positionSeconds) {
       progress = '<div class="card-progress"><span style="width:30%"></span></div>';
     }
     return '<div class="card focusable" data-action="open" data-kind="' + kind + '" data-id="' + id + '" tabindex="0">' +
@@ -437,6 +497,11 @@
             global.Channels.toggleFavorite('live', ch2);
             renderChannelsGrid();
           }
+        } else if (action === 'channel-detail') {
+          show('channeldetail', { id: parseInt(el.getAttribute('data-id'), 10) });
+        } else if (action === 'show-all') {
+          State.channelsFilter = '';
+          renderChannelsGrid();
         }
       },
       onKey: function (key) {
@@ -458,16 +523,29 @@
     var sec = section('channels');
     if (!sec) return;
     var cats = global.Channels.liveCategories();
-    var list = global.Channels.liveByCategory(State.channelsFilter);
+    // Favoritos e Esportes são filtros virtuais: partem de todos os canais.
+    var list = (State.channelsFilter === '__fav' || State.channelsFilter === '__sports')
+      ? global.Channels.liveByCategory('')
+      : global.Channels.liveByCategory(State.channelsFilter);
     var favIds = {};
     global.Channels.favorites().forEach(function (f) { if (f.kind === 'live') favIds[f.id] = true; });
 
-    var html = '<div class="channels"><h1>' + esc(t('channels.title', 'Canais')) + '</h1>';
+    // "Ver tudo ›" no guia: com um filtro ativo, volta para todos os canais.
+    var html = '<div class="channels"><div class="section-title"><h1>' + esc(t('channels.title', 'Canais')) + '</h1>' +
+      (State.channelsFilter
+        ? '<button class="more focusable" data-action="show-all">' + esc(t('home.viewAll', 'Ver tudo ›')) + '</button>'
+        : '') + '</div>';
     html += '<div class="chips">';
     html += '<button class="chip focusable' + (State.channelsFilter === '' ? ' active' : '') + '" data-action="filter" data-category="">' +
       esc(t('channels.all', 'Todos')) + '</button>';
     html += '<button class="chip focusable' + (State.channelsFilter === '__fav' ? ' active' : '') + '" data-action="filter" data-category="__fav">' +
       esc(t('channels.favorites', 'Favoritos')) + '</button>';
+    // Filtro Esportes (Android: TvChannelsScreen sportsOnly): categorias
+    // cujo nome indica esporte — só aparece quando a lista tem esporte.
+    if (global.Channels.sportsCategories().length) {
+      html += '<button class="chip focusable' + (State.channelsFilter === '__sports' ? ' active' : '') + '" data-action="filter" data-category="__sports">' +
+        esc(t('channels.sports', 'Esportes')) + '</button>';
+    }
     cats.forEach(function (c) {
       html += '<button class="chip focusable' + (State.channelsFilter === c.id ? ' active' : '') + '" data-action="filter" data-category="' + esc(c.id) + '">' +
         esc(c.name) + '</button>';
@@ -477,10 +555,15 @@
     var shown = list;
     if (State.channelsFilter === '__fav') {
       shown = list.filter(function (ch) { return favIds[ch.id]; });
+    } else if (State.channelsFilter === '__sports') {
+      shown = global.Channels.liveSports();
     }
     html += '<div class="channel-grid">';
     if (!shown.length) {
-      html += '<p class="empty">' + esc(t('channels.noChannels', 'Nenhum canal encontrado')) + '</p>';
+      var emptyMsg = State.channelsFilter === '__sports'
+        ? t('channels.noSports', 'Nenhum canal de esportes na sua lista')
+        : t('channels.noChannels', 'Nenhum canal encontrado');
+      html += '<p class="empty">' + esc(emptyMsg) + '</p>';
     }
     shown.forEach(function (ch) {
       var fav = favIds[ch.id] ? ' ★' : '';
@@ -490,6 +573,8 @@
         '<div class="channel-num">' + (ch.num || '') + '</div>' +
         '<div class="channel-name">' + esc(ch.name) + fav + '</div>' +
         '<div class="channel-epg" data-epg-for="' + ch.id + '"></div>' +
+        '<button class="chip focusable" data-action="channel-detail" data-id="' + ch.id + '">' +
+          esc(t('channels.details', 'Detalhes')) + '</button>' +
         '</div>';
     });
     html += '</div></div>';
@@ -1439,10 +1524,17 @@
     mylist: renderMylist,
     search: renderSearch,
     history: renderHistory,
+    // Abertura de detalhe a partir de outras telas (ex.: Continuar
+    // assistindo retoma uma série no detalhe).
+    openDetail: openDetail,
+    openByKind: openByKind,
     // Utilitários para o App do construtor A:
     deactivateNav: function () { Nav.deactivate(); },
     deactivatePlayer: function () { PlayerScreen.deactivate(); }
   };
 
-  global.Screens = Screens;
+  // Fusão, não substituição: screens-core.js já registrou
+  // splash/connect/code/xtream em window.Screens.
+  global.Screens = global.Screens || {};
+  Object.keys(Screens).forEach(function (k) { global.Screens[k] = Screens[k]; });
 })(typeof window !== 'undefined' ? window : this);

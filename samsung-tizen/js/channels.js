@@ -12,6 +12,11 @@
  *   nowNext(channel) com progresso do programa atual.
  * - Favoritos, histórico e "continuar assistindo" persistidos via
  *   Store (construtor A).
+ * - Esportes: categorias cujo nome indica esporte (esporte/sport/
+ *   futebol), como no modelo Android (TvChannelsScreen sportsOnly).
+ * - Canais recentes: canais ao vivo do histórico, mais recentes antes.
+ * - Progresso: fração assistida/minutos restantes de um item de
+ *   "continuar assistindo" a partir da duração do catálogo.
  *
  * Dependências: XtreamApi, Store, ParentalControl (opcional, para
  * filtrar conteúdo adulto bloqueado).
@@ -29,6 +34,10 @@
 
   var ADULT_HINTS = ['adult', 'adulto', 'adultos', 'xxx', 'porn', 'erotic', 'erótico', '+18', '18+'];
 
+  // Categorias de esporte, como no Android (TvChannelsScreen): nome
+  // normalizado contendo "esport", "sport" ou "futebol".
+  var SPORTS_HINTS = ['esport', 'sport', 'futebol'];
+
   function t(key, fallback) {
     try {
       if (global.I18n && typeof global.I18n.t === 'function') {
@@ -43,6 +52,18 @@
     return String(s || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/\s+/g, ' ').trim();
+  }
+
+  /** Duração em segundos a partir do campo do painel ("H:MM[:SS]" ou
+   *  minutos). Mesma leitura de fmtDuration em screens-guide.js. */
+  function parseDurationSeconds(value) {
+    if (value === null || value === undefined || value === '') return 0;
+    if (typeof value === 'string' && value.indexOf(':') >= 0) {
+      var parts = value.split(':').map(function (x) { return parseInt(x, 10) || 0; });
+      if (parts.length >= 3) return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
+      return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60;
+    }
+    return (parseInt(value, 10) || 0) * 60;
   }
 
   function isAdultCategoryName(name) {
@@ -198,6 +219,81 @@
         if (hide && (ch.isAdult || adultCatIds[ch.categoryId])) return false;
         return true;
       });
+    },
+
+    /** Nome de categoria indica esporte (ignora acentos e caixa). */
+    isSportsCategoryName: function (name) {
+      var k = normKey(name);
+      return SPORTS_HINTS.some(function (hint) { return k.indexOf(hint) !== -1; });
+    },
+
+    /** Categorias ao vivo de esporte visíveis (adultas ocultas conforme config). */
+    sportsCategories: function () {
+      var self = this;
+      return this.liveCategories().filter(function (c) {
+        return self.isSportsCategoryName(c.name);
+      });
+    },
+
+    /** Canais ao vivo das categorias de esporte. */
+    liveSports: function () {
+      var ids = {};
+      this.sportsCategories().forEach(function (c) { ids[c.id] = true; });
+      return this.liveByCategory('').filter(function (ch) { return !!ids[ch.categoryId]; });
+    },
+
+    /** Canais assistidos recentemente (histórico ao vivo, sem repetidos). */
+    recentChannels: function (limit) {
+      var seen = {};
+      var out = [];
+      this.history().forEach(function (h) {
+        if (h.kind !== 'live' || seen[h.id]) return;
+        seen[h.id] = true;
+        out.push(h);
+      });
+      return out.slice(0, limit || 12);
+    },
+
+    /** Remove um item do histórico (ex.: de "Continuar assistindo"). */
+    removeFromHistory: function (kind, id) {
+      var list = this.history().filter(function (h) {
+        return !(h.kind === kind && h.id === id);
+      });
+      storeSet('history', list);
+    },
+
+    /**
+     * Progresso de um item de "continuar assistindo": fração assistida
+     * e minutos restantes, a partir da duração do catálogo (filme:
+     * duração do VOD; série: duração do episódio). Sem duração
+     * conhecida, fraction é null — nenhum número é inventado.
+     * @returns {{fraction: number|null, remainingMin: number|null}}
+     */
+    continueProgress: function (entry) {
+      var out = { fraction: null, remainingMin: null };
+      if (!this.catalog || !entry) return out;
+      var durSec = 0;
+      var pos = entry.positionSeconds || 0;
+      if (entry.kind === 'vod') {
+        for (var i = 0; i < this.catalog.vodStreams.length; i++) {
+          if (this.catalog.vodStreams[i].id === entry.id) {
+            durSec = parseDurationSeconds(this.catalog.vodStreams[i].duration);
+            break;
+          }
+        }
+      } else if (entry.kind === 'series') {
+        for (var j = 0; j < this.catalog.series.length; j++) {
+          if (this.catalog.series[j].id === entry.id) {
+            durSec = parseDurationSeconds(this.catalog.series[j].episodeRunTime);
+            break;
+          }
+        }
+      }
+      if (durSec > 0 && pos > 0 && pos < durSec) {
+        out.fraction = Math.min(1, Math.max(0, pos / durSec));
+        out.remainingMin = Math.max(0, Math.round((durSec - pos) / 60));
+      }
+      return out;
     },
 
     vodByCategory: function (categoryId) {
